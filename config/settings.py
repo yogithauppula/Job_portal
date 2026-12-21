@@ -68,7 +68,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Database configuration — MySQL 8 via PyMySQL
+# TiDB Cloud MySQL Database
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
@@ -80,10 +80,11 @@ DATABASES = {
         "OPTIONS": {
             "charset": "utf8mb4",
             "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+            "ssl_verify_cert": True,
+            "ssl_verify_identity": True,
         },
     }
 }
-
 # Custom User Model with roles (job_seeker, recruiter, admin)
 AUTH_USER_MODEL = "accounts.User"
 
