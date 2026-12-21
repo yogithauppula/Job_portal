@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Apply for {{ job.title }} — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="mb-2">
+    <a href="{% url 'jobs:job_detail' job.slug %}" class="text-sm">&larr; Back to job details</a>
+  </div>
+
+  <div class="layout-detail">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h1 style="font-size:1.45rem; margin:0;">Submit Your Application</h1>
+          <p class="muted text-sm mb-0">{{ job.title }} &middot; {{ job.company.company_name }}</p>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label">PDF Resume</label>
+          {% if has_profile_resume %}
+            <div class="file-preview mb-2">
+              <span><strong>Saved profile resume:</strong> {{ profile.resume_filename }}</span>
+              <span class="badge badge-active">Will be attached</span>
+            </div>
+            <p class="form-help mb-1">Leave the upload box empty to submit your saved resume, or upload a tailored PDF below:</p>
+          {% endif %}
+
+          <div class="dropzone" data-pdf-dropzone>
+            {{ form.resume }}
+            <div class="dropzone-title">
+              {% if has_profile_resume %}Upload a different PDF resume (optional){% else %}Click or drag your PDF resume here (required){% endif %}
+            </div>
+            <div class="dropzone-sub">PDF files only &middot; Maximum 5 MB</div>
+          </div>
+          <div class="file-preview" data-pdf-preview hidden></div>
+          {% for error in form.resume.errors %}
+            <div class="form-error mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.cover_letter.id_for_label }}" class="form-label">Cover Letter (Optional)</label>
+          {{ form.cover_letter }}
+          {% for error in form.cover_letter.errors %}
+            <div class="form-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary btn-lg">Submit Application</button>
+          <a href="{% url 'jobs:job_detail' job.slug %}" class="btn btn-outline btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+    <aside class="card">
+      <div style="display:flex; align-items:center; gap:0.8rem; margin-bottom:1rem;">
+        <div class="company-avatar">{{ job.company.initials }}</div>
+        <div>
+          <strong>{{ job.title }}</strong>
+          <div class="muted text-sm">{{ job.company.company_name }}</div>
+        </div>
+      </div>
+      <div class="text-sm muted" style="display:flex; flex-direction:column; gap:0.35rem;">
+        <div><strong>Location:</strong> {{ job.location }}</div>
+        <div><strong>Type:</strong> {{ job.get_job_type_display }}</div>
+        <div><strong>Experience:</strong> {{ job.get_experience_level_display }}</div>
+        <div><strong>Salary:</strong> {{ job.salary_display }}</div>
+        {% if job.deadline %}<div><strong>Closes:</strong> {{ job.deadline|date:"M d, Y" }}</div>{% endif %}
+      </div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
+      <p class="muted text-sm mb-0">
+        Your submitted resume is saved as a snapshot so future edits to your profile won't overwrite this application.
+      </p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

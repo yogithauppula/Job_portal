@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Company Profile — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Company Profile</h1>
+      <p>This information appears on every job posting you publish.</p>
+    </div>
+    <a href="{% url 'jobs:recruiter_dashboard' %}" class="btn btn-outline btn-sm">&larr; Back to Dashboard</a>
+  </div>
+
+  <div class="layout-detail">
+    <form method="post" class="card" novalidate>
+      {% csrf_token %}
+      <div class="card-header">
+        <h2 class="card-title">Employer &amp; Contact Information</h2>
+      </div>
+
+      <div class="form-grid">
+        {% for field in user_form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+
+        <div class="form-group full">
+          <label for="{{ company_form.company_name.id_for_label }}" class="form-label">Company Name</label>
+          {{ company_form.company_name }}
+          {% for error in company_form.company_name.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ company_form.industry.id_for_label }}" class="form-label">Industry</label>
+          {{ company_form.industry }}
+          {% for error in company_form.industry.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ company_form.size.id_for_label }}" class="form-label">Company Size</label>
+          {{ company_form.size }}
+          {% for error in company_form.size.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ company_form.location.id_for_label }}" class="form-label">Headquarters Location</label>
+          {{ company_form.location }}
+          {% for error in company_form.location.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ company_form.website.id_for_label }}" class="form-label">Company Website</label>
+          {{ company_form.website }}
+          {% for error in company_form.website.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group full">
+          <label for="{{ company_form.description.id_for_label }}" class="form-label">About the Company</label>
+          {{ company_form.description }}
+          {% for error in company_form.description.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">Save Company Profile</button>
+    </form>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Live Card Preview</h2>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.85rem; margin-bottom:1rem;">
+        <div class="company-avatar company-avatar-lg">{{ company.initials }}</div>
+        <div>
+          <h3 style="margin:0;">{{ company.company_name }}</h3>
+          <span class="muted text-sm">{{ company.industry|default:"Add your industry" }}</span>
+        </div>
+      </div>
+      <p class="muted text-sm">{{ company.description|default:"Add a short description so candidates get excited to apply."|truncatewords:35 }}</p>
+      <div class="text-sm muted">
+        <div><strong>Location:</strong> {{ company.location|default:"Not specified" }}</div>
+        <div><strong>Size:</strong> {{ company.get_size_display }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

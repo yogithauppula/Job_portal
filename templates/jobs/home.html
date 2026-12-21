@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}HirePulse — Find Your Next Career Opportunity{% endblock %}
+{% block main_class %}no-pad{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container" style="position:relative; z-index:1;">
+    <span class="hero-eyebrow">Django &amp; MySQL Full Stack Job Portal</span>
+    <h1>Find meaningful work with teams that build cleanly.</h1>
+    <p class="hero-sub">
+      Browse verified openings, upload your PDF resume in seconds, and track every application
+      from submission to offer—without clutter.
+    </p>
+
+    <form action="{% url 'jobs:job_list' %}" method="get" class="hero-search" role="search">
+      <input type="text" name="q" class="form-control" placeholder="Job title, skill (e.g. Python, SQL), or company">
+      <input type="text" name="location" class="form-control" placeholder="Location or Remote">
+      <button type="submit" class="btn btn-primary btn-lg">Search Jobs</button>
+    </form>
+
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">{{ stats.open_jobs }}</div>
+        <div class="hero-stat-label">Open Roles</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">{{ stats.companies }}</div>
+        <div class="hero-stat-label">Hiring Companies</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">{{ stats.candidates }}</div>
+        <div class="hero-stat-label">Active Candidates</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">{{ stats.applications }}</div>
+        <div class="hero-stat-label">Applications Submitted</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Explore by Category</h2>
+        <p class="section-sub">Filter opportunities tailored to your domain.</p>
+      </div>
+      <a href="{% url 'jobs:job_list' %}" class="btn btn-outline btn-sm">View All Jobs &rarr;</a>
+    </div>
+
+    <div class="grid grid-3">
+      {% for cat in categories %}
+        <a href="{% url 'jobs:job_list' %}?category={{ cat.pk }}" class="card card-hover category-card">
+          <div>
+            <strong>{{ cat.name }}</strong>
+            <small>{{ cat.active_job_count }} open position{{ cat.active_job_count|pluralize }}</small>
+          </div>
+          <span class="badge badge-primary">&rarr;</span>
+        </a>
+      {% empty %}
+        <p class="muted">Categories will appear here once created by an admin.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Latest Job Openings</h2>
+        <p class="section-sub">Freshly posted positions actively reviewing PDF resumes.</p>
+      </div>
+      <a href="{% url 'jobs:job_list' %}" class="btn btn-primary btn-sm">Browse All Openings</a>
+    </div>
+
+    <div class="grid grid-3">
+      {% for job in featured_jobs %}
+        <article class="card card-hover job-card">
+          <div class="job-card-top">
+            <div class="company-avatar">{{ job.company.initials }}</div>
+            <div style="min-width:0;">
+              <a href="{% url 'jobs:job_detail' job.slug %}" class="job-card-title" style="display:block;">{{ job.title }}</a>
+              <div class="job-company-name">{{ job.company.company_name }}</div>
+            </div>
+          </div>
+
+          <div class="job-meta-row">
+            <span>{{ job.location }}</span>
+            <span>&middot;</span>
+            <span>{{ job.get_job_type_display }}</span>
+          </div>
+
+          {% if job.skills_list %}
+            <div class="skills-row">
+              {% for skill in job.skills_list|slice:":4" %}
+                <span class="skill-chip">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="job-card-footer">
+            <span class="job-salary">{{ job.salary_display }}</span>
+            <a href="{% url 'jobs:job_detail' job.slug %}" class="btn btn-outline btn-sm">View Role</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="card empty-state" style="grid-column: 1 / -1;">
+          <h3>No open jobs yet</h3>
+          <p>Recruiters can register and publish the first job listing in under a minute.</p>
+          <a href="{% url 'accounts:register_recruiter' %}" class="btn btn-primary mt-1">Post a Job</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="background:linear-gradient(135deg, #eff6ff, #f8fafc); border-color:#bfdbfe; padding:2.25rem;">
+      <div class="grid grid-2" style="align-items:center;">
+        <div>
+          <h2>Ready to take the next step?</h2>
+          <p class="muted mb-0">
+            Whether you are looking for your next role or building an engineering team,
+            HirePulse keeps every job posting, resume, and hiring stage organized in one place.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:flex-end;">
+          <a href="{% url 'accounts:register_job_seeker' %}" class="btn btn-primary btn-lg">I'm a Job Seeker</a>
+          <a href="{% url 'accounts:register_recruiter' %}" class="btn btn-dark btn-lg">I'm Hiring Talent</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

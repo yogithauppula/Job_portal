@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete Job — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card auth-wrap">
+    <h1 style="font-size:1.5rem;">Delete Job Posting?</h1>
+    <p class="muted">
+      You are about to permanently delete <strong>{{ job.title }}</strong> at
+      <strong>{{ job.company.company_name }}</strong>.
+      All <strong>{{ job.applications.count }}</strong> submitted application{{ job.applications.count|pluralize }}
+      for this job will also be removed. This action cannot be undone.
+    </p>
+    <form method="post" style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, Delete Permanently</button>
+      <a href="{% url 'jobs:recruiter_jobs' %}" class="btn btn-outline">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

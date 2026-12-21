@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Manage Job Postings — Admin Panel{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Manage Job Postings</h1>
+      <p>Review, pause, reactivate, or remove job listings across all employers.</p>
+    </div>
+    <a href="/admin/jobs/job/" class="btn btn-dark btn-sm">Open in Django Admin</a>
+  </div>
+
+  <nav class="subnav">
+    <a href="{% url 'accounts:admin_dashboard' %}" class="subnav-link">Overview</a>
+    <a href="{% url 'accounts:admin_users' %}" class="subnav-link">Users</a>
+    <a href="{% url 'accounts:admin_jobs' %}" class="subnav-link active">Job Postings</a>
+    <a href="{% url 'accounts:admin_applications' %}" class="subnav-link">Applications</a>
+  </nav>
+
+  <div class="card">
+    <form method="get" class="filter-bar">
+      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search job title, company, or location">
+      <select name="status" class="form-control form-select">
+        <option value="">All Statuses</option>
+        <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Paused</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      {% if query or selected_status %}
+        <a href="{% url 'accounts:admin_jobs' %}" class="btn btn-outline btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Job Posting</th>
+            <th>Company / Recruiter</th>
+            <th>Applicants</th>
+            <th>Status</th>
+            <th>Posted</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+            <tr>
+              <td>
+                <a href="{% url 'jobs:job_detail' job.slug %}"><strong>{{ job.title }}</strong></a>
+                <div class="muted text-sm">{{ job.location }} &middot; {{ job.get_job_type_display }}</div>
+              </td>
+              <td>
+                <strong>{{ job.company.company_name }}</strong>
+                <div class="muted text-sm">{{ job.recruiter.display_name }}</div>
+              </td>
+              <td><strong>{{ job.num_applicants }}</strong></td>
+              <td>
+                {% if job.is_active %}
+                  <span class="badge badge-active">Active</span>
+                {% else %}
+                  <span class="badge badge-paused">Paused</span>
+                {% endif %}
+              </td>
+              <td class="text-sm muted">{{ job.created_at|date:"M d, Y" }}</td>
+              <td>
+                <div class="table-actions">
+                  <form method="post" action="{% url 'accounts:admin_toggle_job' job.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">
+                      {% if job.is_active %}Pause{% else %}Activate{% endif %}
+                    </button>
+                  </form>
+                  <form method="post" action="{% url 'accounts:admin_delete_job' job.pk %}" class="inline-form"
+                        data-confirm="Delete job posting '{{ job.title }}' permanently?">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty-state">No job postings found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

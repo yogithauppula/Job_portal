@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Application #{{ application.pk }} — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>{{ application.applicant.display_name }} &rarr; {{ application.job.title }}</h1>
+      <p>{{ application.job.company.company_name }} &middot; Applied {{ application.applied_at|date:"M d, Y \a\t H:i" }}</p>
+    </div>
+    <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+      <span class="badge badge-{{ application.status_css }}" style="font-size:0.85rem; padding:0.35rem 0.85rem;">
+        {{ application.get_status_display }}
+      </span>
+      {% if is_recruiter_owner %}
+        <a href="{% url 'applications:recruiter_applicants' %}" class="btn btn-outline btn-sm">&larr; All Applicants</a>
+      {% elif is_applicant %}
+        <a href="{% url 'applications:my_applications' %}" class="btn btn-outline btn-sm">&larr; My Applications</a>
+      {% else %}
+        <a href="{% url 'accounts:admin_applications' %}" class="btn btn-outline btn-sm">&larr; All Applications</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="layout-detail">
+    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Candidate Overview</h2>
+          <div class="table-actions">
+            <a href="{% url 'applications:download_resume' application.pk %}?preview=1" target="_blank" class="btn btn-outline btn-sm">Preview PDF Resume</a>
+            <a href="{% url 'applications:download_resume' application.pk %}" class="btn btn-primary btn-sm">Download Resume</a>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mb-2 text-sm">
+          <div><strong>Full Name:</strong> {{ application.applicant.display_name }}</div>
+          <div><strong>Email:</strong> {{ application.applicant.email }}</div>
+          <div><strong>Phone:</strong> {{ application.applicant.phone|default:"Not provided" }}</div>
+          {% if applicant_profile %}
+            <div><strong>Location:</strong> {{ applicant_profile.location|default:"Not provided" }}</div>
+            <div><strong>Experience:</strong> {{ applicant_profile.experience_years }} year{{ applicant_profile.experience_years|pluralize }}</div>
+            <div><strong>Education:</strong> {{ applicant_profile.education|default:"Not provided" }}</div>
+          {% endif %}
+        </div>
+
+        {% if applicant_profile and applicant_profile.skills_list %}
+          <div class="mb-2">
+            <strong class="text-sm">Skills</strong>
+            <div class="skills-row mt-1 mb-1">
+              {% for skill in applicant_profile.skills_list %}
+                <span class="skill-chip">{{ skill }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if applicant_profile and applicant_profile.portfolio_url %}
+          <div class="text-sm mb-2">
+            <strong>Portfolio:</strong>
+            <a href="{{ applicant_profile.portfolio_url }}" target="_blank" rel="noopener">{{ applicant_profile.portfolio_url }}</a>
+          </div>
+        {% endif %}
+
+        <div class="file-preview">
+          <span><strong>Submitted PDF:</strong> {{ application.resume_filename }}</span>
+          <a href="{% url 'applications:download_resume' application.pk %}" class="btn btn-primary btn-sm">Download PDF</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Cover Letter</h2>
+        </div>
+        {% if application.cover_letter %}
+          <div class="prose-text">{{ application.cover_letter }}</div>
+        {% else %}
+          <p class="muted mb-0">No cover letter was included with this application.</p>
+        {% endif %}
+      </div>
+
+      {% if is_recruiter_owner and status_form %}
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Update Application Status &amp; Notes</h2>
+          </div>
+          {% if application.status == "withdrawn" %}
+            <div class="alert alert-info mb-0">
+              <span>This candidate withdrew their application.</span>
+            </div>
+          {% else %}
+            <form method="post" action="{% url 'applications:update_status' application.pk %}">
+              {% csrf_token %}
+              <div class="form-group">
+                <label for="{{ status_form.status.id_for_label }}" class="form-label">Application Status</label>
+                {{ status_form.status }}
+              </div>
+              <div class="form-group">
+                <label for="{{ status_form.status_note.id_for_label }}" class="form-label">{{ status_form.status_note.label }}</label>
+                {{ status_form.status_note }}
+              </div>
+              <div class="form-group">
+                <label for="{{ status_form.recruiter_notes.id_for_label }}" class="form-label">Private Recruiter Notes</label>
+                {{ status_form.recruiter_notes }}
+                <span class="form-help">{{ status_form.recruiter_notes.help_text }}</span>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Status Update</button>
+            </form>
+          {% endif %}
+        </div>
+      {% elif user.is_admin_user and application.recruiter_notes %}
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Internal Recruiter Notes (Admin View)</h2>
+          </div>
+          <div class="prose-text">{{ application.recruiter_notes }}</div>
+        </div>
+      {% endif %}
+
+      {% if is_applicant and application.can_withdraw %}
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;">Need to step back?</h3>
+              <p class="muted text-sm mb-0">You can withdraw this application while it is still open.</p>
+            </div>
+            <form method="post" action="{% url 'applications:withdraw' application.pk %}"
+                  data-confirm="Withdraw your application for '{{ application.job.title }}'?">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger-outline btn-sm">Withdraw Application</button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="card">
+      <div class="card-header">
+        <h2 class="card-title">Status Timeline</h2>
+      </div>
+      <ul class="timeline">
+        {% for entry in history %}
+          <li class="timeline-item">
+            <span class="timeline-dot"></span>
+            <div>
+              <strong>{{ entry.get_new_status_display }}</strong>
+              {% if entry.note %}
+                <div class="text-sm" style="color:var(--text-secondary);">{{ entry.note }}</div>
+              {% endif %}
+              <div class="timeline-meta">
+                {{ entry.changed_at|date:"M d, Y \a\t H:i" }}
+                {% if entry.changed_by %}&middot; {{ entry.changed_by.display_name }}{% endif %}
+              </div>
+            </div>
+          </li>
+        {% empty %}
+          <li class="muted text-sm">No status updates recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </aside>
+  </div>
+</div>
+{% endblock %}

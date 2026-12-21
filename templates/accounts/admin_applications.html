@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}All Applications — Admin Panel{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>All Applications</h1>
+      <p>Full visibility into candidate applications and submitted resumes.</p>
+    </div>
+    <a href="/admin/applications/application/" class="btn btn-dark btn-sm">Open in Django Admin</a>
+  </div>
+
+  <nav class="subnav">
+    <a href="{% url 'accounts:admin_dashboard' %}" class="subnav-link">Overview</a>
+    <a href="{% url 'accounts:admin_users' %}" class="subnav-link">Users</a>
+    <a href="{% url 'accounts:admin_jobs' %}" class="subnav-link">Job Postings</a>
+    <a href="{% url 'accounts:admin_applications' %}" class="subnav-link active">Applications</a>
+  </nav>
+
+  <div class="card">
+    <form method="get" class="filter-bar">
+      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search candidate, job, or company">
+      <select name="status" class="form-control form-select">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      {% if query or selected_status %}
+        <a href="{% url 'accounts:admin_applications' %}" class="btn btn-outline btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Job &amp; Company</th>
+            <th>Status</th>
+            <th>Applied On</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+            <tr>
+              <td>
+                <strong>{{ app.applicant.display_name }}</strong>
+                <div class="muted text-sm">{{ app.applicant.email }}</div>
+              </td>
+              <td>
+                <a href="{% url 'jobs:job_detail' app.job.slug %}"><strong>{{ app.job.title }}</strong></a>
+                <div class="muted text-sm">{{ app.job.company.company_name }}</div>
+              </td>
+              <td><span class="badge badge-{{ app.status_css }}">{{ app.get_status_display }}</span></td>
+              <td class="text-sm muted">{{ app.applied_at|date:"M d, Y" }}</td>
+              <td>
+                <div class="table-actions">
+                  <a href="{% url 'applications:detail' app.pk %}" class="btn btn-outline btn-sm">Details</a>
+                  <a href="{% url 'applications:download_resume' app.pk %}" class="btn btn-primary btn-sm">PDF</a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty-state">No applications matched your filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

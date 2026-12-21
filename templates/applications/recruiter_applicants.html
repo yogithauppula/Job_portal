@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Applicants — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>
+        {% if selected_job %}Applicants for {{ selected_job.title }}{% else %}All Job Applicants{% endif %}
+      </h1>
+      <p>Review resumes, update candidate statuses instantly, and manage your hiring pipeline.</p>
+    </div>
+    <a href="{% url 'jobs:recruiter_jobs' %}" class="btn btn-outline btn-sm">&larr; Back to My Jobs</a>
+  </div>
+
+  <div class="card">
+    <form method="get" class="filter-bar">
+      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search candidate, skill, or email">
+      <select name="job" class="form-control form-select">
+        <option value="">All My Jobs</option>
+        {% for job in recruiter_jobs %}
+          <option value="{{ job.pk }}" {% if selected_job and selected_job.pk == job.pk %}selected{% endif %}>
+            {{ job.title }}
+          </option>
+        {% endfor %}
+      </select>
+      <select name="status" class="form-control form-select">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      {% if query or selected_job or selected_status %}
+        <a href="{% url 'applications:recruiter_applicants' %}" class="btn btn-outline btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Applied For</th>
+            <th>Resume (PDF)</th>
+            <th>Current Status</th>
+            <th>Update Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+            <tr>
+              <td>
+                <strong>{{ app.applicant.display_name }}</strong>
+                <div class="muted text-sm">{{ app.applicant.email }}</div>
+                {% if app.applicant.seeker_profile.headline %}
+                  <div class="text-sm" style="color:var(--text-secondary);">{{ app.applicant.seeker_profile.headline }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <strong>{{ app.job.title }}</strong>
+                <div class="muted text-sm">{{ app.applied_at|date:"M d, Y" }}</div>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <a href="{% url 'applications:download_resume' app.pk %}?preview=1" target="_blank" class="btn btn-outline btn-sm">Preview</a>
+                  <a href="{% url 'applications:download_resume' app.pk %}" class="btn btn-primary btn-sm">Download</a>
+                </div>
+              </td>
+              <td>
+                <span id="status-badge-{{ app.pk }}" class="badge badge-{{ app.status_css }}">
+                  {{ app.get_status_display }}
+                </span>
+              </td>
+              <td>
+                {% if app.status == "withdrawn" %}
+                  <span class="muted text-sm">Withdrawn</span>
+                {% else %}
+                  <select
+                    class="form-control form-select"
+                    style="min-width:155px; padding:0.35rem 0.6rem; font-size:0.84rem;"
+                    data-ajax-status
+                    data-url="{% url 'applications:update_status' app.pk %}"
+                    data-badge-id="status-badge-{{ app.pk }}"
+                    data-csrf="{{ csrf_token }}"
+                    aria-label="Update status for {{ app.applicant.display_name }}"
+                  >
+                    {% for val, label in settable_statuses %}
+                      <option value="{{ val }}" {% if app.status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'applications:detail' app.pk %}" class="btn btn-ghost btn-sm">Review &rarr;</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="empty-state">
+                <h3>No applicants found</h3>
+                <p>Applications for your active jobs will appear here automatically.</p>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

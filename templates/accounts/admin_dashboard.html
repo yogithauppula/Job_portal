@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Admin Control Center</h1>
+      <p>Monitor users, moderate job postings, and review platform applications.</p>
+    </div>
+    <a href="/admin/" class="btn btn-dark btn-sm">Open Django Admin Panel &rarr;</a>
+  </div>
+
+  <nav class="subnav">
+    <a href="{% url 'accounts:admin_dashboard' %}" class="subnav-link active">Overview</a>
+    <a href="{% url 'accounts:admin_users' %}" class="subnav-link">Users ({{ total_users }})</a>
+    <a href="{% url 'accounts:admin_jobs' %}" class="subnav-link">Job Postings ({{ total_jobs }})</a>
+    <a href="{% url 'accounts:admin_applications' %}" class="subnav-link">Applications ({{ total_applications }})</a>
+  </nav>
+
+  <div class="grid grid-4 mb-3">
+    <div class="card stat-card">
+      <span class="stat-label">Total Users</span>
+      <span class="stat-value">{{ total_users }}</span>
+      <span class="stat-foot">{{ total_seekers }} Seekers &middot; {{ total_recruiters }} Recruiters</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Job Seekers</span>
+      <span class="stat-value">{{ total_seekers }}</span>
+      <span class="stat-foot">Registered candidates</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Active Jobs</span>
+      <span class="stat-value">{{ active_jobs }}</span>
+      <span class="stat-foot">Out of {{ total_jobs }} total postings</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Applications</span>
+      <span class="stat-value">{{ total_applications }}</span>
+      <span class="stat-foot">Submitted across portal</span>
+    </div>
+  </div>
+
+  <div class="grid grid-2 mb-3">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Newest Users</h2>
+        <a href="{% url 'accounts:admin_users' %}" class="btn btn-outline btn-sm">Manage All</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>User</th><th>Role</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for u in recent_users %}
+              <tr>
+                <td>
+                  <strong>{{ u.display_name }}</strong><br>
+                  <span class="muted text-sm">{{ u.email }}</span>
+                </td>
+                <td><span class="badge badge-primary">{{ u.get_role_display }}</span></td>
+                <td>
+                  {% if u.is_active %}
+                    <span class="badge badge-active">Active</span>
+                  {% else %}
+                    <span class="badge badge-paused">Inactive</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="muted">No users found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Job Postings</h2>
+        <a href="{% url 'accounts:admin_jobs' %}" class="btn btn-outline btn-sm">Moderate All</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Job Title</th><th>Company</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for job in recent_jobs %}
+              <tr>
+                <td><a href="{% url 'jobs:job_detail' job.slug %}"><strong>{{ job.title }}</strong></a></td>
+                <td class="muted">{{ job.company.company_name }}</td>
+                <td>
+                  {% if job.is_active %}
+                    <span class="badge badge-active">Active</span>
+                  {% else %}
+                    <span class="badge badge-paused">Paused</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="muted">No job postings yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Applications</h2>
+      <a href="{% url 'accounts:admin_applications' %}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Candidate</th><th>Job</th><th>Company</th><th>Status</th><th>Applied</th></tr>
+        </thead>
+        <tbody>
+          {% for app in recent_applications %}
+            <tr>
+              <td><strong>{{ app.applicant.display_name }}</strong></td>
+              <td><a href="{% url 'applications:detail' app.pk %}">{{ app.job.title }}</a></td>
+              <td class="muted">{{ app.job.company.company_name }}</td>
+              <td><span class="badge badge-{{ app.status_css }}">{{ app.get_status_display }}</span></td>
+              <td class="muted text-sm">{{ app.applied_at|date:"M d, Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="muted">No applications submitted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

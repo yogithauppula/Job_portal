@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Sign In — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-wrap">
+    <div class="auth-header">
+      <h1>Welcome back</h1>
+      <p>Sign in with your username or email to access your dashboard.</p>
+    </div>
+
+    <div class="card">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            <span>{{ form.non_field_errors|join:" " }}</span>
+          </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label for="{{ form.identifier.id_for_label }}" class="form-label">{{ form.identifier.label }}</label>
+          {{ form.identifier }}
+          {% for error in form.identifier.errors %}
+            <div class="form-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
+          {{ form.password }}
+          {% for error in form.password.errors %}
+            <div class="form-error">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            {{ form.remember_me }}
+            <span>{{ form.remember_me.label }}</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In</button>
+      </form>
+    </div>
+
+    <p class="muted text-sm mt-2" style="text-align:center;">
+      New to HirePulse? <a href="{% url 'accounts:register_choice' %}"><strong>Create an account</strong></a>
+    </p>
+  </div>
+</div>
+{% endblock %}

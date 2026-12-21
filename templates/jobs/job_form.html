@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Job{% else %}Post a New Job{% endif %} — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>{% if is_edit %}Edit Job Posting{% else %}Post a New Job{% endif %}</h1>
+      <p>Publishing under <strong>{{ company.company_name }}</strong></p>
+    </div>
+    <a href="{% url 'jobs:recruiter_jobs' %}" class="btn btn-outline btn-sm">&larr; Back to My Jobs</a>
+  </div>
+
+  <div class="card" style="max-width:860px;">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+      {% endif %}
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="{{ form.title.id_for_label }}" class="form-label">Job Title</label>
+          {{ form.title }}
+          {% for error in form.title.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+          {{ form.category }}
+          {% for error in form.category.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.location.id_for_label }}" class="form-label">Location</label>
+          {{ form.location }}
+          {% for error in form.location.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.job_type.id_for_label }}" class="form-label">Employment Type</label>
+          {{ form.job_type }}
+          {% for error in form.job_type.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.experience_level.id_for_label }}" class="form-label">Experience Level</label>
+          {{ form.experience_level }}
+          {% for error in form.experience_level.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.salary_min.id_for_label }}" class="form-label">Minimum Annual Salary (USD)</label>
+          {{ form.salary_min }}
+          {% for error in form.salary_min.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.salary_max.id_for_label }}" class="form-label">Maximum Annual Salary (USD)</label>
+          {{ form.salary_max }}
+          {% for error in form.salary_max.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.deadline.id_for_label }}" class="form-label">Application Deadline (Optional)</label>
+          {{ form.deadline }}
+          {% for error in form.deadline.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.skills_required.id_for_label }}" class="form-label">Required Skills</label>
+          {{ form.skills_required }}
+          <span class="form-help">{{ form.skills_required.help_text }}</span>
+          {% for error in form.skills_required.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group full">
+          <label for="{{ form.description.id_for_label }}" class="form-label">Job Description</label>
+          {{ form.description }}
+          {% for error in form.description.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group full">
+          <label for="{{ form.requirements.id_for_label }}" class="form-label">Qualifications &amp; Requirements</label>
+          {{ form.requirements }}
+          <span class="form-help">Enter one requirement per line for clean bullet formatting.</span>
+          {% for error in form.requirements.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="form-group full">
+          <label class="checkbox-row">
+            {{ form.is_active }}
+            <span>{{ form.is_active.label }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+        <button type="submit" class="btn btn-primary btn-lg">
+          {% if is_edit %}Save Changes{% else %}Publish Job Posting{% endif %}
+        </button>
+        <a href="{% url 'jobs:recruiter_jobs' %}" class="btn btn-outline btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

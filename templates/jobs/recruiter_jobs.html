@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}My Job Postings — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>My Job Postings</h1>
+      <p>Create, edit, pause, or delete your company's job listings.</p>
+    </div>
+    <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">+ Post New Job</a>
+  </div>
+
+  <div class="card">
+    <form method="get" class="filter-bar">
+      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search job title or location">
+      <select name="status" class="form-control form-select">
+        <option value="">All Statuses</option>
+        <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+        <option value="paused" {% if selected_status == "paused" %}selected{% endif %}>Paused</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      {% if query or selected_status %}
+        <a href="{% url 'jobs:recruiter_jobs' %}" class="btn btn-outline btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Type &amp; Location</th>
+            <th>Applicants</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+            <tr>
+              <td>
+                <a href="{% url 'jobs:job_detail' job.slug %}"><strong>{{ job.title }}</strong></a>
+                <div class="muted text-sm">{{ job.salary_display }}</div>
+              </td>
+              <td class="text-sm">
+                <div>{{ job.get_job_type_display }}</div>
+                <div class="muted">{{ job.location }}</div>
+              </td>
+              <td>
+                <a href="{% url 'applications:recruiter_applicants' %}?job={{ job.pk }}" class="btn btn-outline btn-sm">
+                  {{ job.num_applicants }} Applicant{{ job.num_applicants|pluralize }}
+                </a>
+              </td>
+              <td class="text-sm muted">
+                {% if job.deadline %}
+                  {{ job.deadline|date:"M d, Y" }}
+                  {% if job.is_expired %}<span class="badge badge-rejected">Expired</span>{% endif %}
+                {% else %}
+                  Open
+                {% endif %}
+              </td>
+              <td>
+                {% if job.is_active %}
+                  <span class="badge badge-active">Active</span>
+                {% else %}
+                  <span class="badge badge-paused">Paused</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="table-actions">
+                  <a href="{% url 'jobs:job_update' job.pk %}" class="btn btn-outline btn-sm">Edit</a>
+                  <form method="post" action="{% url 'jobs:job_toggle_active' job.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm">
+                      {% if job.is_active %}Pause{% else %}Reopen{% endif %}
+                    </button>
+                  </form>
+                  <a href="{% url 'jobs:job_delete' job.pk %}" class="btn btn-danger-outline btn-sm">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="empty-state">
+                <h3>No job postings found</h3>
+                <p>Publish your first role to start receiving PDF resumes from candidates.</p>
+                <a href="{% url 'jobs:job_create' %}" class="btn btn-primary mt-1">+ Post New Job</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

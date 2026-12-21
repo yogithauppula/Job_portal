@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Recruiter Dashboard</h1>
+      <p>{{ company.company_name }} &middot; Manage postings and candidate pipelines.</p>
+    </div>
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <a href="{% url 'accounts:company_profile' %}" class="btn btn-outline">Edit Company Profile</a>
+      <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">+ Post New Job</a>
+    </div>
+  </div>
+
+  {% if not company.is_complete %}
+    <div class="alert alert-warning mb-3">
+      <span>Complete your company profile (industry, location, and description) to boost applicant trust.</span>
+      <a href="{% url 'accounts:company_profile' %}" class="btn btn-outline btn-sm">Complete Profile</a>
+    </div>
+  {% endif %}
+
+  <div class="grid grid-4 mb-3">
+    <div class="card stat-card">
+      <span class="stat-label">Active Jobs</span>
+      <span class="stat-value">{{ active_jobs }}</span>
+      <span class="stat-foot">{{ total_jobs }} total postings</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Total Applicants</span>
+      <span class="stat-value">{{ total_applicants }}</span>
+      <span class="stat-foot">{{ pending_count }} awaiting review</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Shortlisted / Interview</span>
+      <span class="stat-value">{{ shortlisted_count }}</span>
+      <span class="stat-foot">Active pipeline candidates</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Hired</span>
+      <span class="stat-value">{{ hired_count }}</span>
+      <span class="stat-foot">Successful placements</span>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Your Job Postings</h2>
+        <a href="{% url 'jobs:recruiter_jobs' %}" class="btn btn-outline btn-sm">Manage All</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Title</th><th>Applicants</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for job in recent_jobs %}
+              <tr>
+                <td>
+                  <a href="{% url 'jobs:job_update' job.pk %}"><strong>{{ job.title }}</strong></a>
+                  <div class="muted text-sm">{{ job.location }}</div>
+                </td>
+                <td>
+                  <a href="{% url 'applications:recruiter_applicants' %}?job={{ job.pk }}">
+                    <strong>{{ job.num_applicants }}</strong>
+                  </a>
+                </td>
+                <td>
+                  {% if job.is_active %}
+                    <span class="badge badge-active">Active</span>
+                  {% else %}
+                    <span class="badge badge-paused">Paused</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="3" class="muted">
+                  You haven't posted any jobs yet. <a href="{% url 'jobs:job_create' %}">Post your first job</a>.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Applicants</h2>
+        <a href="{% url 'applications:recruiter_applicants' %}" class="btn btn-outline btn-sm">Review All</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Candidate</th><th>Role</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for app in recent_applications %}
+              <tr>
+                <td>
+                  <a href="{% url 'applications:detail' app.pk %}"><strong>{{ app.applicant.display_name }}</strong></a>
+                  <div class="muted text-sm">{{ app.applied_at|date:"M d, Y" }}</div>
+                </td>
+                <td class="text-sm">{{ app.job.title }}</td>
+                <td><span class="badge badge-{{ app.status_css }}">{{ app.get_status_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="muted">No applications received yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

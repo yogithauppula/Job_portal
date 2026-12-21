@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} at {{ job.company.company_name }} — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="mb-2">
+    <a href="{% url 'jobs:job_list' %}" class="text-sm">&larr; Back to all jobs</a>
+  </div>
+
+  <div class="layout-detail">
+    <div class="card">
+      <div style="display:flex; align-items:flex-start; gap:1rem; flex-wrap:wrap; padding-bottom:1.25rem; border-bottom:1px solid var(--border); margin-bottom:1.25rem;">
+        <div class="company-avatar company-avatar-lg">{{ job.company.initials }}</div>
+        <div style="flex:1; min-width:220px;">
+          <h1 style="font-size:1.7rem; margin-bottom:0.25rem;">{{ job.title }}</h1>
+          <div class="muted" style="font-weight:600;">{{ job.company.company_name }} &middot; {{ job.location }}</div>
+          <div class="skills-row mt-1 mb-1">
+            <span class="badge badge-primary">{{ job.get_job_type_display }}</span>
+            <span class="badge badge-neutral">{{ job.get_experience_level_display }}</span>
+            {% if job.category %}
+              <span class="badge badge-neutral">{{ job.category.name }}</span>
+            {% endif %}
+            {% if not job.is_active %}
+              <span class="badge badge-paused">Paused</span>
+            {% elif job.is_expired %}
+              <span class="badge badge-rejected">Deadline Passed</span>
+            {% else %}
+              <span class="badge badge-active">Actively Hiring</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <section class="mb-3">
+        <h3>About This Role</h3>
+        <div class="prose-text">{{ job.description }}</div>
+      </section>
+
+      <section class="mb-3">
+        <h3>Requirements &amp; Qualifications</h3>
+        <ul class="bullet-list">
+          {% for req in job.requirements_list %}
+            <li>{{ req }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      {% if job.skills_list %}
+        <section>
+          <h3>Required Skills</h3>
+          <div class="skills-row mt-1">
+            {% for skill in job.skills_list %}
+              <span class="skill-chip">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <aside style="display:flex; flex-direction:column; gap:1.25rem;">
+      <div class="card">
+        <div class="stat-label mb-1">Compensation</div>
+        <div style="font-size:1.3rem; font-weight:800; color:var(--navy); margin-bottom:0.85rem;">
+          {{ job.salary_display }}
+        </div>
+
+        <div class="text-sm muted mb-2" style="display:flex; flex-direction:column; gap:0.35rem;">
+          <div><strong>Applicants:</strong> {{ job.applicant_count }}</div>
+          <div><strong>Posted:</strong> {{ job.created_at|date:"M d, Y" }}</div>
+          {% if job.deadline %}
+            <div><strong>Deadline:</strong> {{ job.deadline|date:"M d, Y" }}</div>
+          {% endif %}
+        </div>
+
+        {% if user.is_authenticated %}
+          {% if user_application %}
+            <div class="alert alert-success mb-2">
+              <span>Already applied &middot; <strong>{{ user_application.get_status_display }}</strong></span>
+            </div>
+            <a href="{% url 'applications:detail' user_application.pk %}" class="btn btn-outline btn-block">
+              Track Application Status
+            </a>
+          {% elif is_owner %}
+            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+              <a href="{% url 'applications:recruiter_applicants' %}?job={{ job.pk }}" class="btn btn-primary btn-block">
+                View Applicants ({{ job.applicant_count }})
+              </a>
+              <a href="{% url 'jobs:job_update' job.pk %}" class="btn btn-outline btn-block">Edit Job Posting</a>
+            </div>
+          {% elif user.is_job_seeker %}
+            {% if job.is_accepting_applications %}
+              <a href="{% url 'applications:apply' job.slug %}" class="btn btn-primary btn-lg btn-block">
+                Apply Now
+              </a>
+            {% else %}
+              <button type="button" class="btn btn-outline btn-block" disabled>Applications Closed</button>
+            {% endif %}
+          {% elif user.is_admin_user %}
+            <a href="{% url 'accounts:admin_jobs' %}" class="btn btn-dark btn-block">Moderate in Admin Panel</a>
+          {% else %}
+            <p class="muted text-sm mb-0">Sign in with a Job Seeker account to apply for jobs.</p>
+          {% endif %}
+        {% else %}
+          {% if job.is_accepting_applications %}
+            <a href="{% url 'accounts:login' %}?next={% url 'applications:apply' job.slug %}" class="btn btn-primary btn-lg btn-block">
+              Sign In to Apply
+            </a>
+            <p class="muted text-sm mt-1 mb-0" style="text-align:center;">
+              New here? <a href="{% url 'accounts:register_job_seeker' %}">Create a free account</a>
+            </p>
+          {% else %}
+            <button type="button" class="btn btn-outline btn-block" disabled>Applications Closed</button>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">About {{ job.company.company_name }}</h2>
+        </div>
+        <p class="muted text-sm">{{ job.company.description|default:"Employer profile details will appear here."|truncatewords:40 }}</p>
+        <div class="text-sm muted" style="display:flex; flex-direction:column; gap:0.3rem;">
+          {% if job.company.industry %}<div><strong>Industry:</strong> {{ job.company.industry }}</div>{% endif %}
+          <div><strong>Size:</strong> {{ job.company.get_size_display }}</div>
+          {% if job.company.location %}<div><strong>HQ:</strong> {{ job.company.location }}</div>{% endif %}
+          {% if job.company.website %}
+            <div><strong>Website:</strong> <a href="{{ job.company.website }}" target="_blank" rel="noopener">{{ job.company.website }}</a></div>
+          {% endif %}
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  {% if related_jobs %}
+    <section class="section">
+      <h2 class="mb-2">Similar Open Roles</h2>
+      <div class="grid grid-3">
+        {% for rel in related_jobs %}
+          <article class="card card-hover job-card">
+            <div class="job-card-top">
+              <div class="company-avatar">{{ rel.company.initials }}</div>
+              <div>
+                <a href="{% url 'jobs:job_detail' rel.slug %}" class="job-card-title" style="display:block;">{{ rel.title }}</a>
+                <div class="job-company-name">{{ rel.company.company_name }}</div>
+              </div>
+            </div>
+            <div class="job-meta-row">
+              <span>{{ rel.location }}</span> &middot; <span>{{ rel.get_job_type_display }}</span>
+            </div>
+            <div class="job-card-footer">
+              <span class="job-salary">{{ rel.salary_display }}</span>
+              <a href="{% url 'jobs:job_detail' rel.slug %}" class="btn btn-outline btn-sm">View</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

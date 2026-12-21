@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Register as {{ role_label }} — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-wrap-wide">
+    <div class="auth-header">
+      <span class="badge {% if is_recruiter %}badge-active{% else %}badge-primary{% endif %} mb-1">
+        {{ role_label }} Account
+      </span>
+      <h1>Create your account</h1>
+      <p>
+        {% if is_recruiter %}
+          Start posting jobs and reviewing qualified applicants.
+        {% else %}
+          Build your career profile and apply with your PDF resume.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="card">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            <span>{{ form.non_field_errors|join:" " }}</span>
+          </div>
+        {% endif %}
+
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="form-group {% if field.name == 'company_name' or field.name == 'username' or field.name == 'email' %}full{% endif %}">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}
+                <span class="form-help">{{ field.help_text }}</span>
+              {% endif %}
+              {% for error in field.errors %}
+                <div class="form-error">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block mt-1">
+          Create {{ role_label }} Account
+        </button>
+      </form>
+    </div>
+
+    <p class="muted text-sm mt-2" style="text-align:center;">
+      Want the other role?
+      {% if is_recruiter %}
+        <a href="{% url 'accounts:register_job_seeker' %}">Register as Job Seeker</a>
+      {% else %}
+        <a href="{% url 'accounts:register_recruiter' %}">Register as Recruiter</a>
+      {% endif %}
+      &middot; Already registered? <a href="{% url 'accounts:login' %}"><strong>Log In</strong></a>
+    </p>
+  </div>
+</div>
+{% endblock %}

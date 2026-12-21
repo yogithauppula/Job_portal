@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Access Denied — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card empty-state auth-wrap">
+    <h1>403</h1>
+    <h3>Access Denied</h3>
+    <p>{{ message|default:"You do not have permission to view this page with your current account role." }}</p>
+    <a href="{% url 'jobs:home' %}" class="btn btn-primary mt-2">Return Home</a>
+  </div>
+</div>
+{% endblock %}

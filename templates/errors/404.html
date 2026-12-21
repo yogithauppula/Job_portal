@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card empty-state auth-wrap">
+    <h1>404</h1>
+    <h3>Page Not Found</h3>
+    <p>The page or job posting you were looking for could not be found.</p>
+    <a href="{% url 'jobs:job_list' %}" class="btn btn-primary mt-2">Browse Open Jobs</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Create Account — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-wrap-wide">
+    <div class="auth-header">
+      <h1>Join HirePulse</h1>
+      <p>Choose your account type to get started.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card card-hover" style="display:flex; flex-direction:column;">
+        <span class="badge badge-primary mb-2" style="align-self:flex-start;">Job Seeker</span>
+        <h3>Find Your Next Role</h3>
+        <p class="muted text-sm">
+          Create your profile, upload your PDF resume once, search and filter openings,
+          and track every application status in real time.
+        </p>
+        <ul class="bullet-list text-sm mb-3">
+          <li>One-click apply with saved PDF resume</li>
+          <li>Live application status timeline</li>
+          <li>Manage &amp; withdraw open applications</li>
+        </ul>
+        <a href="{% url 'accounts:register_job_seeker' %}" class="btn btn-primary btn-block" style="margin-top:auto;">
+          Sign Up as Job Seeker
+        </a>
+      </div>
+
+      <div class="card card-hover" style="display:flex; flex-direction:column;">
+        <span class="badge badge-active mb-2" style="align-self:flex-start;">Recruiter</span>
+        <h3>Hire Great Talent</h3>
+        <p class="muted text-sm">
+          Build your company profile, publish and manage job listings, review
+          candidate PDF resumes, and update hiring statuses effortlessly.
+        </p>
+        <ul class="bullet-list text-sm mb-3">
+          <li>Full job posting CRUD &amp; pause toggle</li>
+          <li>Secure PDF resume preview &amp; download</li>
+          <li>Instant hiring pipeline status updates</li>
+        </ul>
+        <a href="{% url 'accounts:register_recruiter' %}" class="btn btn-dark btn-block" style="margin-top:auto;">
+          Sign Up as Recruiter
+        </a>
+      </div>
+    </div>
+
+    <p class="muted text-sm mt-3" style="text-align:center;">
+      Already have an account? <a href="{% url 'accounts:login' %}"><strong>Sign in here</strong></a>
+    </p>
+  </div>
+</div>
+{% endblock %}

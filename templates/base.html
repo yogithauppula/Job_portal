@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HirePulse — Job Portal & Application Management{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{% url 'jobs:home' %}" class="brand">
+        <span class="brand-mark">H</span>
+        <span>HirePulse</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        &#9776;
+      </button>
+
+      <div class="nav-menu" id="navMenu">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="{% url 'jobs:job_list' %}" class="nav-link {% if request.resolver_match.url_name == 'job_list' %}active{% endif %}">Find Jobs</a>
+
+          {% if user.is_authenticated %}
+            {% if user.is_admin_user %}
+              <a href="{% url 'accounts:admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">Admin Panel</a>
+              <a href="{% url 'accounts:admin_users' %}" class="nav-link">Users</a>
+              <a href="{% url 'accounts:admin_jobs' %}" class="nav-link">Manage Jobs</a>
+              <a href="{% url 'accounts:admin_applications' %}" class="nav-link">Applications</a>
+              <a href="/admin/" class="nav-link">Django Admin</a>
+            {% elif user.is_recruiter %}
+              <a href="{% url 'jobs:recruiter_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'recruiter_dashboard' %}active{% endif %}">Dashboard</a>
+              <a href="{% url 'jobs:recruiter_jobs' %}" class="nav-link {% if request.resolver_match.url_name == 'recruiter_jobs' %}active{% endif %}">My Jobs</a>
+              <a href="{% url 'applications:recruiter_applicants' %}" class="nav-link {% if request.resolver_match.url_name == 'recruiter_applicants' %}active{% endif %}">Applicants</a>
+              <a href="{% url 'accounts:company_profile' %}" class="nav-link {% if request.resolver_match.url_name == 'company_profile' %}active{% endif %}">Company</a>
+            {% else %}
+              <a href="{% url 'applications:seeker_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'seeker_dashboard' %}active{% endif %}">Dashboard</a>
+              <a href="{% url 'applications:my_applications' %}" class="nav-link {% if request.resolver_match.url_name == 'my_applications' %}active{% endif %}">My Applications</a>
+              <a href="{% url 'accounts:seeker_profile' %}" class="nav-link {% if request.resolver_match.url_name == 'seeker_profile' %}active{% endif %}">Profile & Resume</a>
+            {% endif %}
+          {% endif %}
+        </nav>
+
+        <div class="nav-actions">
+          {% if user.is_authenticated %}
+            {% if user.is_recruiter %}
+              <a href="{% url 'jobs:job_create' %}" class="btn btn-primary btn-sm">+ Post a Job</a>
+            {% endif %}
+            <span class="nav-user-pill">
+              <span>{{ user.display_name }}</span>
+              <span class="nav-role-tag">{{ user.get_role_display }}</span>
+            </span>
+            <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">Log Out</button>
+            </form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm">Log In</a>
+            <a href="{% url 'accounts:register_choice' %}" class="btn btn-primary btn-sm">Create Account</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container messages-wrap" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">
+          <span>{{ message }}</span>
+          <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="main-content {% block main_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="color:#fff; margin-bottom:0.7rem;">
+            <span class="brand-mark">H</span>
+            <span>HirePulse</span>
+          </div>
+          <p style="max-width:340px;">
+            A full-stack Job Portal and Application Management System built with Python,
+            Django, MySQL, HTML, CSS, and vanilla JavaScript.
+          </p>
+        </div>
+        <div>
+          <h4>Job Seekers</h4>
+          <ul>
+            <li><a href="{% url 'jobs:job_list' %}">Browse Jobs</a></li>
+            <li><a href="{% url 'accounts:register_job_seeker' %}">Create Seeker Account</a></li>
+            {% if user.is_authenticated and user.is_job_seeker %}
+              <li><a href="{% url 'applications:my_applications' %}">Track Applications</a></li>
+              <li><a href="{% url 'accounts:seeker_profile' %}">Upload PDF Resume</a></li>
+            {% endif %}
+          </ul>
+        </div>
+        <div>
+          <h4>Recruiters</h4>
+          <ul>
+            <li><a href="{% url 'accounts:register_recruiter' %}">Post a Job</a></li>
+            {% if user.is_authenticated and user.is_recruiter %}
+              <li><a href="{% url 'jobs:recruiter_dashboard' %}">Recruiter Dashboard</a></li>
+              <li><a href="{% url 'applications:recruiter_applicants' %}">Review Applicants</a></li>
+            {% endif %}
+          </ul>
+        </div>
+        <div>
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+            <li><a href="/admin/">Django Admin</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} HirePulse Job Portal. Built with Django &amp; MySQL.</span>
+        <span>Secure Role-Based Hiring Workflow</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Reusable Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h3 id="confirmModalTitle">Please confirm</h3>
+      <p id="confirmModalMessage" class="muted mt-1 mb-3">Are you sure you want to proceed?</p>
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button type="button" class="btn btn-outline btn-sm" id="confirmModalCancel">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirmModalAccept">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

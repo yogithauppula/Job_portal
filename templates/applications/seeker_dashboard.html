@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Job Seeker Dashboard — HirePulse{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Welcome, {{ user.display_name }}</h1>
+      <p>Track your active applications, keep your PDF resume ready, and discover new roles.</p>
+    </div>
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <a href="{% url 'accounts:seeker_profile' %}" class="btn btn-outline">Update Profile &amp; Resume</a>
+      <a href="{% url 'jobs:job_list' %}" class="btn btn-primary">Browse Open Jobs</a>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:0.6rem;">
+      <div>
+        <strong>Profile Readiness:</strong>
+        <span class="muted text-sm">
+          {% if profile.resume %}
+            Default PDF resume saved ({{ profile.resume_filename }})
+          {% else %}
+            Upload a PDF resume to apply in one click
+          {% endif %}
+        </span>
+      </div>
+      <span class="badge badge-primary">{{ profile.completion_percentage }}%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width: {{ profile.completion_percentage }}%;"></div>
+    </div>
+  </div>
+
+  <div class="grid grid-4 mb-3">
+    <div class="card stat-card">
+      <span class="stat-label">Applications Sent</span>
+      <span class="stat-value">{{ total_applied }}</span>
+      <span class="stat-foot">All time</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Under Review</span>
+      <span class="stat-value">{{ pending_count }}</span>
+      <span class="stat-foot">Pending or reviewed</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Shortlisted / Interview</span>
+      <span class="stat-value">{{ shortlisted_count }}</span>
+      <span class="stat-foot">Moving forward</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Hired</span>
+      <span class="stat-value">{{ hired_count }}</span>
+      <span class="stat-foot">Offers accepted</span>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Applications</h2>
+        <a href="{% url 'applications:my_applications' %}" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Job</th><th>Status</th><th>Applied</th></tr>
+          </thead>
+          <tbody>
+            {% for app in recent_applications %}
+              <tr>
+                <td>
+                  <a href="{% url 'applications:detail' app.pk %}"><strong>{{ app.job.title }}</strong></a>
+                  <div class="muted text-sm">{{ app.job.company.company_name }}</div>
+                </td>
+                <td><span class="badge badge-{{ app.status_css }}">{{ app.get_status_display }}</span></td>
+                <td class="text-sm muted">{{ app.applied_at|date:"M d, Y" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="3" class="muted">
+                  You haven't applied to any jobs yet. <a href="{% url 'jobs:job_list' %}">Explore openings</a>.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recommended Open Roles</h2>
+        <a href="{% url 'jobs:job_list' %}" class="btn btn-outline btn-sm">See All Jobs</a>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.85rem;">
+        {% for job in recommended_jobs %}
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding-bottom:0.8rem; border-bottom:1px solid var(--border);">
+            <div>
+              <a href="{% url 'jobs:job_detail' job.slug %}"><strong>{{ job.title }}</strong></a>
+              <div class="muted text-sm">{{ job.company.company_name }} &middot; {{ job.location }}</div>
+            </div>
+            <a href="{% url 'applications:apply' job.slug %}" class="btn btn-primary btn-sm">Apply</a>
+          </div>
+        {% empty %}
+          <p class="muted mb-0">You've applied to every open role right now! Check back soon.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
