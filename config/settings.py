@@ -22,6 +22,9 @@ ALLOWED_HOSTS = [
     for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
+CSRF_TRUSTED_ORIGINS = [
+    "https://job-portal-quea.onrender.com",
+]
 
 # Application definition
 INSTALLED_APPS = [
